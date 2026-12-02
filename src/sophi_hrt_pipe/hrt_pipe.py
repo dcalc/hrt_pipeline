@@ -356,7 +356,7 @@ def phihrt_pipe(input_json_file):
         # check if ISS is ON or OFF
         #--------
 
-        if 'iss_off' not in locals():
+        if 'iss_off' not in input_dict:
             if hdr_arr[0]['ISSMODE1'] == 'ISS_IDLE':
                 iss_off = True
                 printc('-->>>>>>> ISS is OFF',color=bcolors.OKGREEN) 
@@ -1038,7 +1038,7 @@ def phihrt_pipe(input_json_file):
     # new procedure to improve calibration when the ISS is off
     # align the wavelengths, from the Stokes I image, (after demodulation), using cv2
 
-    if iss_off:
+    if iss_off and (hdr_arr[0]['ISSMODE2'] == 'IDLE'):# or hdr_arr[0]['ACCROWIT'] == 1):
         print(" ")
         printc('-->>>>>>> Wavelength Frames Registration (--> ISS OFF)',color=bcolors.OKGREEN)
         
