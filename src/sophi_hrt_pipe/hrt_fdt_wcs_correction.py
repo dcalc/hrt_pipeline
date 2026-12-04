@@ -138,7 +138,7 @@ def limb_fixedR(img, hdr, field_stop, AR_mask, closure = 20, high_contrast= Fals
 
     s = 5
     temp = img[s:-s,s:-s][(AR_mask*field_stop)[s:-s,s:-s]>0].flatten()
-    hi = np.histogram(temp,bins=np.linspace(-temp.max()/50,temp.max(),100)); del temp
+    hi = np.histogram(temp,bins=np.linspace(-temp.max()/20,temp.max(),100)); del temp
     gres, cov = double_gaussian_fit(hi,False,True)
     
     if (np.any((np.sqrt(np.diagonal(cov))/gres)[:3] > 100) or np.any(np.isnan(cov))) or gres[1] > gres[4]*0.7: # sometimes south pole limb is not found, so extra condition on fit

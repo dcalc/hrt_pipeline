@@ -183,7 +183,8 @@ def phihrt_pipe(input_json_file):
         ItoQUV = input_dict.pop('ItoQUV',True)
         CTmode = input_dict.pop('CTmode','surface')
         VtoQU = input_dict.pop('VtoQU',False)
-        
+        mu_continuum = input_dict.pop('mu_continuum',True)
+
         set_median_to_zero = input_dict.pop('set_median_to_zero', True)
         median_cont_only = input_dict.pop('median_cont_only', True)
 
@@ -1275,6 +1276,28 @@ def phihrt_pipe(input_json_file):
                         hdr_arr[scan]['CAL_WCS'] = False
             
             hdr_arr[scan]['HISTORY'] = add_history
+
+
+    #-----------------
+    # WRITE OUT STOKES VECTOR
+    #-----------------
+    if mu_continuum:
+        from scipy.stats import binned_statistic
+        printc('-->>>>>>> Continuum normalization using maximum mu value',bcolors.OKGREEN)
+        for scan in range(data_shape[-1]):
+            mumap = muSO_map(hdr_arr[scan],data_shape)
+            ma = (AR_mask[...,scan] & ~np.isnan(mumap))
+            ii = data[ma, 0, cpos_arr[scan],scan] * I_c[scan]
+            mm = mumap[ma]
+            out = binned_statistic(mm,ii,'median',np.linspace(np.nanmin(mm),np.nanmax(mm),20))
+            del mm,ii
+            x = out.bin_edges[:-1] + (out.bin_edges[1]-out.bin_edges[0])/2
+            icnt_mumax = out.statistic[x.argmax()]
+            data[...,scan] *= (I_c[scan] / icnt_mumax)
+            I_c[scan] = icnt_mumax
+            print('Continuum normalization with max mu in FoV:',round(I_c[scan],4))
+            hdr_arr[scan]['CAL_NORM'] = round(I_c[scan],4)
+
 
     #-----------------
     # WRITE OUT STOKES VECTOR
